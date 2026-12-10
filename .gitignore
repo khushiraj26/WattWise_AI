@@ -1,0 +1,84 @@
+# ─── WattWise AI .gitignore ────────────────────────────────────────────────────
+# This file tells Git which files must never be committed to any repository.
+# The most critical exclusions are credentials and virtual environment files.
+
+# ── Credentials and secrets (CRITICAL: never commit these) ──────────────────
+.env
+.env.*
+.env.local
+.env.development
+.env.production
+.env.staging
+!.env.example
+
+# Streamlit secrets (can contain API keys and tokens)
+.streamlit/secrets.toml
+.streamlit/
+
+# ── Python virtual environments ───────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Python bytecode and cache ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# ── Distribution and packaging ────────────────────────────────────────────────
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# ── IDE and editor configuration ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Testing and coverage ──────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── Logs (may contain sensitive request details) ──────────────────────────────
+*.log
+logs/
+*.log.*
+
+# ── Local databases ───────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Private keys and certificates ─────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# ── Temporary files ───────────────────────────────────────────────────────────
+*.tmp
+*.bak
+*.orig
+.tmp/
+tmp/
+
+# ── Secret scanning artifacts ─────────────────────────────────────────────────
+.secrets.baseline
+.gitleaks.toml
+
+# ── OS-generated files ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
