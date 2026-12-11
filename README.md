@@ -643,66 +643,88 @@ WattWise AI/
 
 ### 12.1 Prerequisites
 
-1.  Python 3.10 or a compatible Python version supported by the pinned
-    dependencies.
-2.  Git.
-3.  An IBM Cloud API key and Watsonx.ai project ID for live model
-    inference. These are optional when using demo mode.
+1. Python 3.11 recommended for the pinned dependency configuration.
+2. Git for repository cloning and version control.
+3. An IBM Cloud API key and watsonx.ai project ID for live model inference. These credentials are optional when running the application in demo mode.
 
-### 12.2 Clone the repository
+### 12.2 Clone the Repository
 
-Replace the repository address with the URL of your GitHub repository.
+Clone the GitHub repository and navigate to the project directory.
 
-``` bash
+```bash
 git clone https://github.com/USERNAME/REPOSITORY.git
 cd REPOSITORY
 ```
 
-### 12.3 Create and activate a virtual environment
+Replace `USERNAME` and `REPOSITORY` with the actual GitHub account name and repository name.
 
-For Windows PowerShell:
+### 12.3 Create and Activate a Virtual Environment
 
-``` powershell
-python
->>> import venv
->>> venv.create(".venv", with_pip=True)
->>> exit()
+A virtual environment provides an isolated Python environment for the project dependencies.
+
+**Windows PowerShell**
+
+```powershell
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-For macOS or Linux:
+**macOS and Linux**
 
-``` bash
-python
->>> import venv
->>> venv.create(".venv", with_pip=True)
->>> exit()
+```bash
+python3.11 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 12.4 Install dependencies
+Verify the Python installation:
 
-``` bash
-pip install streamlit==1.41.1 ibm_watsonx_ai==1.1.21 python_dotenv==1.0.1 pandas==2.1.4 numpy==1.26.4 plotly==5.24.1 requests==2.32.3 python_dateutil==2.9.0
+```bash
+python --version
 ```
 
-If the repository contains the supplied dependency file under the
-standard name `requirements.txt`, its dependencies can also be installed
-with:
+### 12.4 Install Dependencies
 
-``` bash
-pip install streamlit ibm_watsonx_ai python_dotenv pandas numpy plotly requests python_dateutil
+Upgrade pip before installing the project dependencies.
+
+```bash
+python -m pip install --upgrade pip
 ```
 
-### 12.5 Configure environment variables
+Install all pinned dependencies from the supplied requirements file.
 
-Create a local `.env` file in the project root. Use the `.env.example`
-template as a reference and replace the placeholder values with your own
-credentials.
+```bash
+python -m pip install -r requirements.txt
+```
 
-``` dotenv
+The dependency configuration includes:
+
+| Package | Version |
+|---|---|
+| Streamlit | 1.41.1 |
+| IBM watsonx.ai | 1.1.21 |
+| Python dotenv | 1.0.1 |
+| Pandas | 2.1.4 |
+| NumPy | 1.26.4 |
+| PyArrow | 17.0.0 |
+| Plotly | 5.24.1 |
+| Requests | 2.32.3 |
+| Python dateutil | 2.9.0 |
+
+PyArrow is pinned to version 17.0.0 to maintain compatibility with NumPy 1.26.4.
+
+Verify the installed dependencies:
+
+```bash
+python -m pip check
+```
+
+### 12.5 Configure Environment Variables
+
+Create a local `.env` file in the project root directory. Refer to `.env.example` for the required configuration and replace the placeholder values with your own credentials.
+
+```dotenv
 IBM_API_KEY=your_ibm_cloud_api_key
-IBM_REGION_URL=https://your region.ml.cloud.ibm.com/
+IBM_REGION_URL=https://your-region.ml.cloud.ibm.com/
 IBM_PROJECT_ID=your_watsonx_project_id
 LLM_MODEL_ID=your_model_identifier
 MAX_TOKENS=2048
@@ -710,17 +732,24 @@ TEMPERATURE=0.3
 DEBUG_MODE=false
 ```
 
-Do not commit `.env` or publish API keys. The supplied `.gitignore`
-excludes environment files and Streamlit secrets.
+**Security Considerations**
 
-### 12.6 Run the application
+- Never commit `.env` files or expose API keys in public repositories.
+- Keep credentials private and use environment variables for sensitive configuration.
+- The supplied `.gitignore` excludes environment files and Streamlit secrets.
 
-``` bash
-streamlit run app.py
+### 12.6 Run the Application
+
+Start the Streamlit application from the project root directory.
+
+```bash
+python -m streamlit run app.py
 ```
 
-Streamlit will display a local address in the terminal. Open that
-address in a browser.
+Once the application starts, Streamlit displays a local URL in the terminal.
+
+Open the displayed address in your browser to access WattWise AI.
+
 
 ### 12.7 Using the application
 
