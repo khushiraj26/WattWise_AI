@@ -1,0 +1,686 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>WattWise AI — Architecture Diagram</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:13px;background:#f0f2f5;color:#1f2328;padding:24px 16px 40px}
+h1{font-size:1.35rem;font-weight:700;color:#1f2328;margin-bottom:4px;text-align:center}
+.subtitle{font-size:.82rem;color:#57606a;text-align:center;margin-bottom:28px}
+
+/* ── Layer wrapper ── */
+.diagram{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:0}
+
+/* ── Layer band ── */
+.layer{position:relative;border-radius:10px;padding:14px 18px 16px;margin-bottom:4px}
+.layer-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;opacity:.7}
+.layer-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+
+/* ── Layer colours ── */
+.layer-user    {background:#eff6ff;border:1.5px solid #bfdbfe}
+.layer-frontend{background:#f0fdf4;border:1.5px solid #bbf7d0}
+.layer-session {background:#fefce8;border:1.5px solid #fde68a}
+.layer-backend {background:#fff7ed;border:1.5px solid #fed7aa}
+.layer-agent   {background:#fdf4ff;border:1.5px solid #e9d5ff}
+.layer-tools   {background:#eff6ff;border:1.5px solid #bfdbfe}
+.layer-data    {background:#f0fdf4;border:1.5px solid #bbf7d0}
+.layer-ibm     {background:#ede9fe;border:1.5px solid #c4b5fd}
+.layer-env     {background:#fef2f2;border:1.5px solid #fecaca}
+
+/* ── Box ── */
+.box{background:#ffffff;border:1.5px solid #d1d5db;border-radius:7px;padding:9px 11px;min-width:140px;flex:0 0 auto}
+.box-title{font-weight:700;font-size:.82rem;color:#1f2328;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.box-icon{font-size:.95rem}
+.box-detail{font-size:.72rem;color:#57606a;line-height:1.5}
+.box-detail li{margin-left:12px;list-style:disc}
+
+/* ── Badge colours per box type ── */
+.box.ui       {border-color:#3b82f6;border-width:2px}
+.box.state    {border-color:#f59e0b;border-width:2px}
+.box.backend  {border-color:#f97316;border-width:2px}
+.box.agent    {border-color:#a855f7;border-width:2px}
+.box.tool     {border-color:#3b82f6;border-width:2px}
+.box.safety   {border-color:#ef4444;border-width:2px}
+.box.external {border-color:#7c3aed;border-width:2px}
+.box.env      {border-color:#ef4444;border-width:2px}
+.box.data     {border-color:#22c55e;border-width:2px}
+.box.fallback {border-color:#6b7280;border-width:2px;background:#f9fafb}
+
+/* ── Connector rows ── */
+.connector-row{display:flex;justify-content:center;align-items:center;gap:0;margin:0;min-height:36px;position:relative}
+.arrow-block{display:flex;flex-direction:column;align-items:center;gap:0;flex:1;max-width:260px}
+.arrow-label{font-size:.68rem;color:#57606a;background:#f0f2f5;padding:1px 7px;border-radius:10px;white-space:nowrap;z-index:1}
+.arrow-line{width:2px;background:#94a3b8;flex:1;min-height:10px;position:relative}
+.arrow-down::after{content:'▼';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);color:#94a3b8;font-size:.7rem}
+.arrow-up::after  {content:'▲';position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#94a3b8;font-size:.7rem}
+.arrow-both{display:flex;flex-direction:column;align-items:center;width:2px;position:relative}
+.arrow-both::before{content:'▲';position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:#6366f1;font-size:.7rem}
+.arrow-both::after{content:'▼';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);color:#6366f1;font-size:.7rem}
+
+/* ── Inline arrow connectors between boxes ── */
+.hflow{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.harrow{display:flex;align-items:center;gap:2px;padding:0 4px;color:#6366f1;font-size:.8rem;white-space:nowrap}
+.harrow span{font-size:.65rem;color:#57606a;background:#e0e7ff;border-radius:8px;padding:1px 5px}
+
+/* ── SVG connector ── */
+svg.connsvg{display:block;width:100%;overflow:visible}
+
+/* ── Legend ── */
+.legend{max-width:1060px;margin:20px auto 0;display:flex;flex-wrap:wrap;gap:10px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.72rem;color:#57606a}
+.legend-swatch{width:16px;height:12px;border-radius:3px;border:2px solid #ccc;flex-shrink:0}
+
+/* ── Agentic loop detail ── */
+.loop-box{background:#fdf4ff;border:2px dashed #a855f7;border-radius:9px;padding:12px 14px;margin-top:4px;width:100%}
+.loop-title{font-size:.75rem;font-weight:700;color:#7c3aed;margin-bottom:8px}
+.loop-steps{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.loop-step{background:#fff;border:1.5px solid #c4b5fd;border-radius:6px;padding:5px 9px;font-size:.7rem;color:#1f2328;white-space:nowrap}
+.loop-arrow{color:#a855f7;font-size:.85rem;padding:0 2px}
+.loop-condition{font-size:.65rem;color:#7c3aed;background:#ede9fe;border-radius:8px;padding:1px 6px}
+
+/* ── Notes ── */
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 12px;font-size:.72rem;color:#78350f;margin-top:12px}
+.note strong{color:#92400e}
+
+/* ── Section dividers ── */
+.divider{border:none;border-top:2px dashed #d1d5db;margin:12px 0}
+
+.footer{border-top:1px solid #e5e7eb;margin-top:28px;padding-top:12px;text-align:center;font-size:.72rem;color:#57606a}
+</style>
+</head>
+<body>
+
+<h1>⚡ WattWise AI — System Architecture</h1>
+<p class="subtitle">Streamlit frontend · Python backend · IBM Watsonx.ai · Agentic tool loop · Environment config · Error handling · Data flows</p>
+
+<div class="diagram">
+
+  
+  <div class="layer layer-user">
+    <div class="layer-label">👤 User</div>
+    <div class="layer-row">
+      <div class="box ui">
+        <div class="box-title"><span class="box-icon">🖥️</span>Web Browser</div>
+        <div class="box-detail">
+          <ul>
+            <li>Loads Streamlit app via HTTP</li>
+            <li>Renders interactive widgets</li>
+            <li>Sends WebSocket events on input</li>
+          </ul>
+        </div>
+      </div>
+      <div style="font-size:.7rem;color:#57606a;align-self:center;padding:0 8px;line-height:1.6">
+        User inputs:<br />
+        • Monthly kWh consumption<br />
+        • Monthly cost ($)<br />
+        • Reduction target (%)<br />
+        • Free-text chat question<br />
+        • Starter button click
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="connector-row">
+    <div class="arrow-block">
+      <div class="arrow-label">HTTP / WebSocket · Streamlit runtime</div>
+      <div class="arrow-line arrow-down" style="min-height:18px"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-frontend">
+    <div class="layer-label">🖼️ Streamlit Frontend — UI Layer (<code>app.py</code>)</div>
+    <div class="layer-row">
+
+      <div class="box ui">
+        <div class="box-title"><span class="box-icon">📐</span>Sidebar</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>render_sidebar()</code></li>
+            <li>Page radio navigation</li>
+            <li>System status badge<br />(Connected / Demo Mode)</li>
+            <li>Short model name caption</li>
+            <li>AI ethics statement</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box ui">
+        <div class="box-title"><span class="box-icon">📊</span>Dashboard Page</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>page_dashboard()</code></li>
+            <li>4 KPI metric cards</li>
+            <li>Monthly kWh + cost chart</li>
+            <li>Appliance pie chart</li>
+            <li>24h load profile bar chart</li>
+            <li>Top-5 appliance table</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box ui" style="border-color:#a855f7;border-width:2px">
+        <div class="box-title"><span class="box-icon">🤖</span>AI Energy Advisor Page</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>page_ai_advisor()</code></li>
+            <li>Consumption input expander<br />(kWh · $ · target %)</li>
+            <li>Savings target calculator</li>
+            <li>Savings breakdown bar chart</li>
+            <li>Starter question buttons (6)</li>
+            <li><code>st.chat_input()</code></li>
+            <li>Chat history bubbles</li>
+            <li>"Clear conversation" button</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box ui">
+        <div class="box-title"><span class="box-icon">🔌</span>Appliance Analysis Page</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>page_appliance_analysis()</code></li>
+            <li>Month selector</li>
+            <li>Appliance breakdown table</li>
+            <li>Appliance pie chart</li>
+            <li>Cost estimator calculator</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box ui">
+        <div class="box-title"><span class="box-icon">💡</span>Savings Planner Page</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>page_savings_planner()</code></li>
+            <li>Anomaly alert banners</li>
+            <li>Load shifting metrics</li>
+            <li>Priority-filtered tip cards</li>
+            <li>Annual savings projection</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d1d5db">
+      <div style="font-size:.68rem;color:#57606a;margin-bottom:5px;font-weight:600">VISUALISATION HELPERS (Plotly)</div>
+      <div class="layer-row" style="gap:6px">
+        <div class="box data" style="min-width:120px;padding:6px 10px">
+          <div class="box-detail"><code>render_monthly_chart()</code><br />Bar + line dual-axis</div>
+        </div>
+        <div class="box data" style="min-width:120px;padding:6px 10px">
+          <div class="box-detail"><code>render_appliance_pie()</code><br />Donut hole=0.42</div>
+        </div>
+        <div class="box data" style="min-width:120px;padding:6px 10px">
+          <div class="box-detail"><code>render_hourly_chart()</code><br />Peak/off-peak colours</div>
+        </div>
+        <div class="box data" style="min-width:140px;padding:6px 10px">
+          <div class="box-detail"><code>render_savings_breakdown_chart()</code><br />5-strategy bar chart</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="connector-row">
+    <div class="arrow-block">
+      <div class="arrow-label">Reads/writes <code>st.session_state</code></div>
+      <div class="arrow-line arrow-both" style="min-height:16px;background:#6366f1"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-session">
+    <div class="layer-label">🗂️ Streamlit Session State — Per-User In-Memory Store</div>
+    <div class="layer-row">
+      <div class="box state">
+        <div class="box-title"><span class="box-icon">💬</span>chat_history</div>
+        <div class="box-detail">List of <code>{role, content}</code> dicts<br />Last 6 turns passed to LLM<br />Cleared on "Clear conversation"</div>
+      </div>
+      <div class="box state">
+        <div class="box-title"><span class="box-icon">⚡</span>pending_question</div>
+        <div class="box-detail">Starter button → next rerun<br />Popped on consumption,<br />merged into <code>user_input</code></div>
+      </div>
+      <div class="box state">
+        <div class="box-title"><span class="box-icon">🔢</span>user_kwh / user_cost</div>
+        <div class="box-detail">Monthly kWh: float<br />Monthly cost USD: float<br />Persisted across reruns</div>
+      </div>
+      <div class="box state">
+        <div class="box-title"><span class="box-icon">🎯</span>target_pct</div>
+        <div class="box-detail">Reduction target (5–40 %)<br />Default 20 %<br />Injected into every query</div>
+      </div>
+      <div class="box state">
+        <div class="box-title"><span class="box-icon">🔗</span>@cache_resource</div>
+        <div class="box-detail"><code>get_watsonx_model()</code><br />ModelInference singleton<br />Shared across all sessions</div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="connector-row">
+    <div class="arrow-block">
+      <div class="arrow-label">Validated + enriched user message</div>
+      <div class="arrow-line arrow-down" style="min-height:18px"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-backend">
+    <div class="layer-label">🛡️ Guardrails — <code>guardrails.py</code></div>
+    <div class="layer-row">
+
+      <div class="box safety" style="flex:1;min-width:200px">
+        <div class="box-title"><span class="box-icon">🔒</span>Input Guardrails</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>validate_input(text)</code> → (bool, reason)</li>
+            <li>Length cap: 2,000 chars</li>
+            <li>Injection pattern regex block</li>
+            <li>Topic relevance filter (energy domain)</li>
+            <li><code>sanitize_input(text)</code> strips control chars</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="align-self:center;font-size:1.3rem;color:#ef4444;padding:0 6px">→</div>
+
+      <div class="box safety" style="flex:1;min-width:200px">
+        <div class="box-title"><span class="box-icon">🔎</span>Query Enrichment</div>
+        <div class="box-detail">
+          Context injected into every query:<br />
+          <code>[Context: monthly = {kWh} kWh,<br />
+          bill = ${cost}, target = {pct}%]</code><br /><br />
+          Enables LLM to cite real user figures
+        </div>
+      </div>
+
+      <div style="align-self:center;font-size:1.3rem;color:#ef4444;padding:0 6px">→</div>
+
+      <div class="box safety" style="flex:1;min-width:200px">
+        <div class="box-title"><span class="box-icon">✅</span>Output Guardrails</div>
+        <div class="box-detail">
+          <ul>
+            <li><code>check_output_safety(text)</code></li>
+            <li>Blocks harmful / policy-violating content</li>
+            <li><code>validate_output(text)</code></li>
+            <li>Checks for empty / uncertain responses</li>
+            <li>Appends disclaimer if needed</li>
+            <li><code>get_data_disclaimer()</code> UI banner</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <div class="connector-row">
+    <div class="arrow-block">
+      <div class="arrow-label">Sanitized message + context → <code>run_agent()</code></div>
+      <div class="arrow-line arrow-down" style="min-height:18px"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-agent">
+    <div class="layer-label">🔄 Agentic Reasoning Loop — <code>run_agent()</code> in <code>app.py</code></div>
+
+    <div class="loop-box">
+      <div class="loop-title">Loop: max 8 iterations · capped to prevent runaway execution</div>
+      <div class="loop-steps">
+        <div class="loop-step">① Build messages[]<br /><small>system + history[-6:] + user</small></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step">② <code>model.chat(messages,<br />tools, tool_choice="auto")</code></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step">③ Parse response<br /><small>dict <b>or</b> object shape</small><br /><code>_extract_text()</code></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step">④ Check<br /><code>finish_reason</code></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step" style="border-color:#a855f7">⑤ <span class="loop-condition">tool_calls?</span><br />→ <code>execute_tool()</code><br />→ append tool result<br />→ <b>continue loop</b></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step" style="border-color:#22c55e">⑥ <span class="loop-condition" style="background:#dcfce7;color:#166534">stop / content?</span><br />→ <code>_extract_text()</code><br />→ <b>return final text</b></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step" style="border-color:#f59e0b">⑦ empty content?<br />→ nudge message<br />→ <b>continue loop</b></div>
+      </div>
+      <div style="margin-top:8px;font-size:.68rem;color:#7c3aed">
+        Fallback: if <code>tool_choice</code> param unsupported → retry without it.
+        If both calls fail → return user-safe error message (exception type logged server-side only).
+        Iteration limit hit → "analysis limit" message returned.
+      </div>
+    </div>
+
+    <div class="layer-row" style="margin-top:10px">
+      <div class="box agent">
+        <div class="box-title"><span class="box-icon">🧠</span>Message Context Builder</div>
+        <div class="box-detail">
+          <ul>
+            <li>SYSTEM_PROMPT injected first</li>
+            <li>Last 6 chat history turns</li>
+            <li>Enriched user query</li>
+            <li>Tool results appended after each call</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box agent">
+        <div class="box-title"><span class="box-icon">🔀</span>_extract_text()</div>
+        <div class="box-detail">
+          Handles both SDK response shapes:<br />
+          • <code>content: "plain string"</code><br />
+          • <code>content: [{"type":"text","text":"..."}]</code><br />
+          Returns empty string safely if neither
+        </div>
+      </div>
+      <div class="box fallback">
+        <div class="box-title"><span class="box-icon">🔁</span>Demo Mode Fallback</div>
+        <div class="box-detail">
+          Active when <code>model = None</code><br />
+          <code>_demo_response(query, kWh, cost, target_pct)</code><br /><br />
+          Personalised responses using<br />
+          actual user figures even with<br />
+          no live API connection
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="connector-row" style="justify-content:space-around;min-height:44px">
+    <div class="arrow-block" style="max-width:200px">
+      <div class="arrow-label">HTTPS · Chat completion API · JSON tool call</div>
+      <div class="arrow-line arrow-both" style="min-height:20px;background:#7c3aed"></div>
+    </div>
+    <div style="font-size:.7rem;color:#57606a;align-self:center;padding:0 20px">↓ tool name + args ↓<br />↑ JSON result ↑</div>
+    <div class="arrow-block" style="max-width:200px">
+      <div class="arrow-label">execute_tool(name, args) → JSON string</div>
+      <div class="arrow-line arrow-both" style="min-height:20px;background:#3b82f6"></div>
+    </div>
+  </div>
+
+  
+  <div style="display:flex;gap:8px;align-items:flex-start">
+
+    
+    <div class="layer layer-ibm" style="flex:1;margin-bottom:0">
+      <div class="layer-label">☁️ IBM Watsonx.ai Cloud — External API</div>
+
+      <div class="layer-row">
+        <div class="box external" style="flex:1">
+          <div class="box-title"><span class="box-icon">🔑</span>Authentication</div>
+          <div class="box-detail">
+            <ul>
+              <li><code>Credentials(url, api_key)</code></li>
+              <li>IAM token exchange</li>
+              <li><code>APIClient(credentials)</code></li>
+              <li>Token cached by SDK</li>
+            </ul>
+          </div>
+        </div>
+        <div class="box external" style="flex:1">
+          <div class="box-title"><span class="box-icon">🤖</span>ModelInference</div>
+          <div class="box-detail">
+            <ul>
+              <li><code>model_id: LLM_MODEL_ID</code></li>
+              <li><code>project_id: IBM_PROJECT_ID</code> ✅</li>
+              <li><code>max_new_tokens: MAX_TOKENS</code></li>
+              <li><code>temperature: TEMPERATURE</code></li>
+              <li><code>decoding_method: greedy</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="box external" style="flex:1">
+          <div class="box-title"><span class="box-icon">🌐</span>Regional Endpoint</div>
+          <div class="box-detail">
+            <code>IBM_REGION_URL</code><br />
+            (env var, default eu-de)<br /><br />
+            <code>POST /ml/v1/text/chat</code><br />
+            with OpenAI-compat. schema<br />
+            tools + tool_choice
+          </div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:8px">
+        <strong>ibm/granite-4-h-small</strong> — Foundation model.
+        Returns <code>finish_reason: "tool_calls"</code> or <code>"stop"</code>.
+        Cached as singleton via <code>@st.cache_resource</code>.<br />
+        <strong>Failure path:</strong> ImportError → install message · AuthError → generic UI error (no credentials in message) · timeout/network → user-safe fallback.
+      </div>
+    </div>
+
+    
+    <div class="layer layer-tools" style="flex:1.4;margin-bottom:0">
+      <div class="layer-label">🔧 Tool Executor — <code>tools.py</code> · 9 tools</div>
+
+      <div class="layer-row">
+        <div class="box tool" style="flex:1;min-width:140px">
+          <div class="box-title"><span class="box-icon">📅</span>Data Retrieval (3)</div>
+          <div class="box-detail">
+            <code>get_monthly_consumption</code><br />
+            → 1–24 month history<br /><br />
+            <code>get_appliance_breakdown</code><br />
+            → per-appliance kWh/cost<br /><br />
+            <code>get_hourly_usage_profile</code><br />
+            → 24h load, peak flags
+          </div>
+        </div>
+        <div class="box tool" style="flex:1;min-width:140px">
+          <div class="box-title"><span class="box-icon">🔍</span>Analysis (3)</div>
+          <div class="box-detail">
+            <code>detect_consumption_anomalies</code><br />
+            → Z-score outlier months<br /><br />
+            <code>get_savings_recommendations</code><br />
+            → prioritised tip list<br /><br />
+            <code>get_peak_offpeak_analysis</code><br />
+            → load shift savings
+          </div>
+        </div>
+        <div class="box tool" style="flex:1;min-width:140px">
+          <div class="box-title"><span class="box-icon">💰</span>Cost Calculation (3)</div>
+          <div class="box-detail">
+            <code>calculate_appliance_cost</code><br />
+            → peak/off-peak/blended<br /><br />
+            <code>calculate_20pct_reduction_plan</code><br />
+            → 5 strategies, ranked<br /><br />
+            <code>estimate_hvac_savings</code><br />
+            → 6 HVAC strategies
+          </div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:8px">
+        <strong>execute_tool() dispatcher:</strong> catches all exceptions, logs <code>type(exc).__name__</code> server-side, returns generic JSON error to LLM — no file paths or SDK internals exposed.
+        All tools return <code>json.dumps(result)</code> strings consumed as "tool" role messages.
+      </div>
+    </div>
+
+  </div>
+
+  
+  <div class="connector-row" style="margin-top:4px">
+    <div class="arrow-block">
+      <div class="arrow-label">generate_*() · detect_anomalies() · get_efficiency_tips() · ELECTRICITY_RATES · APPLIANCE_POWER_RATINGS</div>
+      <div class="arrow-line arrow-both" style="min-height:16px;background:#22c55e"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-data">
+    <div class="layer-label">📐 Energy Data Module — <code>energy_data.py</code></div>
+    <div class="layer-row">
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">📈</span>generate_monthly_summary(n)</div>
+        <div class="box-detail">Synthetic monthly kWh history<br />+ seasonal multipliers<br />Returns pandas DataFrame</div>
+      </div>
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">🔌</span>generate_appliance_breakdown(offset)</div>
+        <div class="box-detail">Per-appliance kWh, cost, %<br />Uses APPLIANCE_POWER_RATINGS<br />+ ELECTRICITY_RATES</div>
+      </div>
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">⏰</span>generate_hourly_profile()</div>
+        <div class="box-detail">24-hour load curve<br />Peak flag per hour</div>
+      </div>
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">⚠️</span>detect_anomalies(df)</div>
+        <div class="box-detail">Seasonal mean comparison<br />Returns anomaly list<br />with direction + month</div>
+      </div>
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">💡</span>get_efficiency_tips()</div>
+        <div class="box-detail">Priority-tagged tip objects<br />High / Medium / Low<br />category + potential_savings</div>
+      </div>
+      <div class="box data">
+        <div class="box-title"><span class="box-icon">📊</span>Constants</div>
+        <div class="box-detail">
+          <code>ELECTRICITY_RATES</code><br />
+          peak $0.28 · off_peak $0.12<br />
+          super_off_peak $0.08<br /><br />
+          <code>APPLIANCE_POWER_RATINGS</code><br />
+          <code>SEASONAL_MULTIPLIERS</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="connector-row">
+    <div class="arrow-block">
+      <div class="arrow-label">load_dotenv() reads at startup · os.getenv() throughout module</div>
+      <div class="arrow-line arrow-down" style="min-height:16px"></div>
+    </div>
+  </div>
+
+  
+  <div class="layer layer-env">
+    <div class="layer-label">🔐 Environment Configuration — Credentials never hardcoded</div>
+    <div class="layer-row">
+      <div class="box env" style="flex:1">
+        <div class="box-title"><span class="box-icon">📄</span>.env <small>(local dev only)</small></div>
+        <div class="box-detail">
+          <code>IBM_API_KEY</code> — IBM Cloud API key<br />
+          <code>IBM_REGION_URL</code> — regional ML endpoint<br />
+          <code>IBM_PROJECT_ID</code> — Watsonx project ID<br />
+          <code>LLM_MODEL_ID</code> — model identifier<br />
+          <code>MAX_TOKENS</code> · <code>TEMPERATURE</code><br />
+          <code>DEBUG_MODE</code> — false in production<br /><br />
+          <span style="color:#dc2626;font-weight:600">⛔ Excluded from Git via .gitignore</span>
+        </div>
+      </div>
+      <div class="box env" style="flex:1">
+        <div class="box-title"><span class="box-icon">📋</span>.env.example <small>(committed)</small></div>
+        <div class="box-detail">
+          Placeholder values only<br />
+          Never contains real credentials<br />
+          Documents all required keys<br /><br />
+          <span style="color:#166534;font-weight:600">✅ Safe to commit</span>
+        </div>
+      </div>
+      <div class="box env" style="flex:1">
+        <div class="box-title"><span class="box-icon">🌍</span>Production Env Vars</div>
+        <div class="box-detail">
+          Set via deployment platform<br />
+          (Cloud Foundry / K8s secrets /<br />
+          Render / Railway env panel)<br /><br />
+          <code>load_dotenv()</code> is a no-op when<br />
+          OS env vars already exist
+        </div>
+      </div>
+      <div class="box env" style="flex:1">
+        <div class="box-title"><span class="box-icon">🪵</span>Logging</div>
+        <div class="box-detail">
+          Level: WARNING (prod)<br />
+          Level: DEBUG if <code>DEBUG_MODE=true</code><br /><br />
+          Never logs API key / tokens<br />
+          Exception messages → server log only<br />
+          Format: ISO timestamp + name
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div class="legend">
+  <strong style="font-size:.75rem;align-self:center">Legend:</strong>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#3b82f6;background:#eff6ff"></div> UI / Visualisation component</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#f59e0b;background:#fefce8"></div> Session state / cache</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#ef4444;background:#fff5f5"></div> Guardrails / security boundary</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#a855f7;background:#fdf4ff"></div> Agentic loop / LLM orchestration</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#7c3aed;background:#ede9fe"></div> External API (IBM Watsonx.ai)</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#3b82f6;background:#eff6ff"></div> Local tool function</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#22c55e;background:#f0fdf4"></div> Energy data / constants</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#ef4444;background:#fef2f2"></div> Credentials / environment config</div>
+  <div class="legend-item"><div class="legend-swatch" style="border-color:#6b7280;background:#f9fafb"></div> Fallback / degraded path</div>
+  <div class="legend-item"><div style="width:28px;height:2px;background:#94a3b8;border-radius:1px"></div> Unidirectional data flow</div>
+  <div class="legend-item"><div style="width:28px;height:2px;background:#6366f1;border-radius:1px;border-top:1px dashed #6366f1"></div> Bidirectional data flow</div>
+</div>
+
+
+<div style="max-width:1060px;margin:16px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+
+  <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:8px;padding:12px 14px">
+    <div style="font-size:.75rem;font-weight:700;color:#1f2328;margin-bottom:6px">🔄 Agentic Reasoning — Key Integration Points</div>
+    <div style="font-size:.7rem;color:#57606a;line-height:1.7">
+      <b>Streamlit → Agent:</b> <code>page_ai_advisor()</code> calls <code>run_agent(enriched_msg, history, model)</code> inside <code>st.spinner()</code><br />
+      <b>Agent → Watsonx.ai:</b> <code>model.chat(messages, tools=TOOL_DEFINITIONS, tool_choice="auto")</code> over HTTPS<br />
+      <b>Watsonx.ai → Agent:</b> response dict with <code>choices[0].finish_reason</code> + <code>message.content</code> or <code>message.tool_calls</code><br />
+      <b>Agent → Tools:</b> <code>execute_tool(tool_name, json.loads(arguments))</code> → JSON string<br />
+      <b>Tools → Agent:</b> JSON appended as <code>{"role":"tool","tool_call_id":…,"content":…}</code> message<br />
+      <b>Agent → UI:</b> final string returned, rendered by <code>st.markdown(response)</code>
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:8px;padding:12px 14px">
+    <div style="font-size:.75rem;font-weight:700;color:#1f2328;margin-bottom:6px">⚠️ Error Handling &amp; Fallback Paths</div>
+    <div style="font-size:.7rem;color:#57606a;line-height:1.7">
+      <b>Missing IBM_API_KEY / IBM_PROJECT_ID:</b> <code>get_watsonx_model()</code> returns <code>None</code> → demo mode<br />
+      <b>ImportError (ibm-watsonx-ai not installed):</b> st.error with install instruction, model=None<br />
+      <b>Auth / network failure:</b> generic st.error (no credential fragment in message), model=None<br />
+      <b>tool_choice unsupported:</b> retry <code>model.chat()</code> without that param<br />
+      <b>Both API calls fail:</b> user-safe "encountered an error" string returned<br />
+      <b>Tool raises exception:</b> <code>type(exc).__name__</code> logged; generic JSON error to LLM<br />
+      <b>Empty LLM content:</b> nudge message injected; loop continues up to max 8 iterations<br />
+      <b>Iteration limit hit:</b> "analysis limit" message returned to user<br />
+      <b>Demo mode active:</b> <code>_demo_response(query, kWh, cost, target_pct)</code> — personalised with user figures
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:8px;padding:12px 14px">
+    <div style="font-size:.75rem;font-weight:700;color:#1f2328;margin-bottom:6px">📥 User Data Flow — End to End</div>
+    <div style="font-size:.7rem;color:#57606a;line-height:1.7">
+      1. User enters <b>kWh / $ / target%</b> in input expander → stored in <code>st.session_state</code><br />
+      2. Savings target calculator renders live → bar chart updates immediately (no AI call)<br />
+      3. User types question or clicks starter → <code>user_input</code> set<br />
+      4. <code>validate_input()</code> → reject if injection/off-topic/too long<br />
+      5. <code>sanitize_input()</code> → strip control chars<br />
+      6. Context string appended: <code>[kWh, $, target%]</code><br />
+      7. <code>run_agent(enriched, history[-6:], model)</code> enters loop<br />
+      8. Model may call 0–N tools; each result re-fed into messages<br />
+      9. Final text extracted via <code>_extract_text()</code><br />
+      10. <code>check_output_safety()</code> + <code>validate_output()</code><br />
+      11. Response rendered in chat bubble + appended to history
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:8px;padding:12px 14px">
+    <div style="font-size:.75rem;font-weight:700;color:#1f2328;margin-bottom:6px">🔐 Security Boundaries</div>
+    <div style="font-size:.7rem;color:#57606a;line-height:1.7">
+      <b>Credentials:</b> loaded only from OS env / .env file; never hardcoded or logged<br />
+      <b>UI disclosure:</b> only short model name shown in sidebar; no region URL, no env var names<br />
+      <b>Error messages:</b> all UI-facing errors are generic; raw exceptions logged server-side only<br />
+      <b>Tool errors:</b> exception type logged; LLM receives generic "internal error" JSON<br />
+      <b>Debug mode:</b> opt-in via <code>DEBUG_MODE=true</code>; default=false in all environments<br />
+      <b>.gitignore:</b> .env · .env.* · .env.local · .env.production · venv/ · __pycache__/ · *.pyc<br />
+      <b>Input control:</b> length cap 2,000 chars · injection regex · domain topic filter<br />
+      <b>Resource abuse:</b> agentic loop cap 8 iterations; no file upload surface
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Made with IBM Bob</div>
+</body>
+</html>
